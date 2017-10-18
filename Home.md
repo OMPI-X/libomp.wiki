@@ -29,10 +29,30 @@ ARGS=(
 cmake $PATH_TO_LLVM "${ARGS[@]}"
 ~~~~
 
-Once LLVM compiled and installed, you can compile OpenMP with a Makefile similar to:
+Once LLVM compiled and installed, you can compile OpenMP code with a Makefile similar to:
 ~~~~
 all: omp_hello
 
 omp_hello: omp_hello.c
     clang -I<path/to/llvm/install/dir>/include -L<path/to/pmix/install>/lib -fopenmp omp_hello.c -lpmix
+~~~~
+
+To compile MPI+OpenMP code, the Makefile should look like:
+~~~~
+CC=clang
+CFLAGS=-fopenmp
+MPI_COMPILE_FLAGS=$(shell mpicc --showme:compile)
+MPI_LINK_FLAGS=$(shell mpicc --showme:link)
+
+all: mpi_omp_hello
+
+mpi_omp_hello: mpi_omp_hello.c
+    $(CC) -I<path/to/llvm/install>/include \
+        -I<path/to/pmix/install>/include \
+        -L<path/to/pmix/install>/lib \
+        $(MPI_COMPILE_FLAGS) $(CFLAGS) $(MPI_LINK_FLAGS) \
+        -o mpi_omp_hello mpi_omp_hello.c -lpmix
+
+clean:
+    rm -f mpi_omp_hello
 ~~~~

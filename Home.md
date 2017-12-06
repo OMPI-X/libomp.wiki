@@ -56,3 +56,9 @@ mpi_omp_hello: mpi_omp_hello.c
 clean:
     rm -f mpi_omp_hello
 ~~~~
+
+
+
+See also:
+---------
+ - [tjn-notes](tjn-notes)

@@ -2,7 +2,53 @@ TJN Notes
 ---------
 
 ## 2017.12.07 ##
+ - [OpenMP 4.5 Specification](http://www.openmp.org/wp-content/uploads/openmp-4.5.pdf)
  - [LLVM OpenMP Runtime Library Interface (pdf)](https://openmp.llvm.org/Reference.pdf)
+
+ - `OMP_PLACES` info
+    - predefined place definitions: `sockets`, `cores`, `threads`
+    - general syntax: `{<location>:<number>[:<stride>]}` 
+        - If `<stride>` is omitted, will assume one greater for integral type
+    - PLACES Examples:
+        - Assuming 2 sockets, 8 cores each (below are equivelent)
+            - `OMP_PLACES=sockets`
+            - `OMP_PLACES="{0:8:1},{8:8:1}"`
+        - Assuming 2 sockets, 8 cores each (below are equivelent)
+            - `OMP_PLACES=cores`
+            - `OMP_PLACES="{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10},{11},{12},{13},{14},{15}"`
+
+ - `OMP_PROC_BIND`
+    - binding options: `false`, `true`, `master`, `close`, `spread`
+        - `false` no binding
+        - `true` will avoid OS migration of threads but otherwise use defaults
+        - `master` colocates threads with master thread
+        - `close` keep threads close together
+        - `spread` place threads far apart
+
+ - `KMP_AFFINITY=verbose,scatter`
+
+ - Calling paths for `__kmp_partition_places()` in `runtime/src/kmp_runtime.cpp`
+    - `__kmp_allocate_team()` -> `__kmp_partition_places()`
+    - `__kmp_fork_team_threas()` -> `__kmp_partition_places()`
+
+    - notes...
+        - `__kmp_fork_call()`
+            - `__kmp_serialized_parallel()`
+                - **`__kmp_allocate_team()`**
+                    - `__kmp_partition_places()`
+        - `__kmp_allocate_thread()`
+            - **`__kmp_allocate_team()`**
+                - `__kmp_partition_places()`
+        - `__kmp_register_root()`
+            - **`__kmp_allocate_team()`**
+                    - `__kmp_partition_places()`
+        - `__kmp_initialize_root()`
+            - **`__kmp_allocate_team()`**
+                - `__kmp_partition_places()`
+
+        - ... **`__kmp_fork_team_threas()`**
+            - `__kmp_partition_places()`
+
  - Display default place list by setting `OMP_DISPLAY_ENV=true` (but not set
    `OMP_PLACES`), example:
 
